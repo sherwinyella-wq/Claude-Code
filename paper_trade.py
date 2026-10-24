@@ -37,13 +37,20 @@ def paper_trade(
     months: int,
     equity: float,
     risk_per_trade: float,
+    confidence_sizing: bool = True,
+    drawdown_throttle: bool = True,
 ) -> dict:
     total_bars = bars_per_month * months + Backtester.WARMUP
     bars, regimes = generate_market(n_bars=total_bars, seed=market_seed)
     news = generate_news_stream(regimes, seed=market_seed + 20_000)
 
     risk = RiskManager(account_equity=equity, risk_per_trade=risk_per_trade)
-    result = Backtester(agent, risk, training=False).run(bars, news)
+    bt = Backtester(
+        agent, risk, training=False,
+        confidence_sizing=confidence_sizing,
+        drawdown_throttle=drawdown_throttle,
+    )
+    result = bt.run(bars, news)
 
     # Equity at the end of each month, taken from the equity curve.
     monthly_equity = []
@@ -157,7 +164,7 @@ def run_distribution(args) -> None:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--equity", type=float, default=100_000.0)
-    p.add_argument("--risk-per-trade", type=float, default=0.01)
+    p.add_argument("--risk-per-trade", type=float, default=0.0125)
     p.add_argument("--months", type=int, default=3)
     p.add_argument("--bars-per-month", type=int, default=140,
                    help="~140 hourly bars/month (21 trading days * 6.5 hrs)")

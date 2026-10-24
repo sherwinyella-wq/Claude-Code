@@ -132,6 +132,21 @@ class QLearningAgent:
         row = self._row(state)
         return max(row, key=row.get)
 
+    def confidence(self, state: State, action: Action) -> float:
+        """How confident is the agent in `action` for `state`?
+
+        Returns the Q-value margin of `action` over HOLD, clipped to
+        [0, 2]. Used by the backtester to size positions in proportion
+        to learned expectancy: strong-edge states get a larger risk
+        allocation, marginal states get a smaller one.
+        """
+        row = self.q.get(state)
+        if row is None or action not in row:
+            return 0.0
+        margin = row[action] - row.get(HOLD, 0.0)
+        return max(0.0, min(2.0, margin))
+
+
     def update(self, state: State, action: Action, reward: float, next_state: State) -> None:
         row = self._row(state)
         next_row = self._row(next_state)

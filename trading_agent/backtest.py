@@ -92,11 +92,23 @@ class Backtester:
         risk_manager: RiskManager,
         training: bool = True,
         require_confirmation: bool = False,
+        confidence_sizing: bool = False,
+        drawdown_throttle: bool = False,
+        throttle_dd_pct: float = 5.0,
+        throttle_factor: float = 0.5,
+        min_confidence_scale: float = 0.3,
+        max_confidence_scale: float = 1.5,
     ) -> None:
         self.agent = agent
         self.risk = risk_manager
         self.training = training
         self.require_confirmation = require_confirmation
+        self.confidence_sizing = confidence_sizing
+        self.drawdown_throttle = drawdown_throttle
+        self.throttle_dd_pct = throttle_dd_pct
+        self.throttle_factor = throttle_factor
+        self.min_confidence_scale = min_confidence_scale
+        self.max_confidence_scale = max_confidence_scale
 
     def run(
         self,
@@ -207,7 +219,30 @@ class Backtester:
             entry = closes[i]
             if atr_val != atr_val or atr_val <= 0:
                 continue
-            trade = self.risk.build_trade(direction, entry, atr_val, i, world_risk=risk_lvl)
+
+            size_mult = 1.0
+            # Confidence-weighted sizing: scale by Q-margin over HOLD.
+            if self.confidence_sizing:
+                conf = self.agent.confidence(state, action)
+                scaled = self.min_confidence_scale + conf * (
+                    self.max_confidence_scale - self.min_confidence_scale
+                ) / 2.0
+                size_mult *= max(self.min_confidence_scale,
+                                 min(self.max_confidence_scale, scaled))
+
+            # Drawdown throttle: cut size while equity is underwater
+            # vs its running peak. Prevents compounding losing streaks.
+            if self.drawdown_throttle:
+                peak = max(result.equity_curve) if result.equity_curve else self.risk.account_equity
+                if peak > 0:
+                    dd = (peak - self.risk.account_equity) / peak * 100
+                    if dd > self.throttle_dd_pct:
+                        size_mult *= self.throttle_factor
+
+            trade = self.risk.build_trade(
+                direction, entry, atr_val, i,
+                world_risk=risk_lvl, size_multiplier=size_mult,
+            )
             if trade is None:
                 continue
             open_trade = trade

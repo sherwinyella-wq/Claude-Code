@@ -146,6 +146,7 @@ class RiskManager:
         atr_value: float,
         bar_index: int,
         world_risk: int = 0,
+        size_multiplier: float = 1.0,
     ) -> Optional[Trade]:
         if atr_value <= 0 or direction == 0:
             return None
@@ -162,8 +163,11 @@ class RiskManager:
             stop_loss = entry + sl_distance
             take_profit = entry - tp_distance
 
-        # Position sizing: risk a fixed fraction of equity per trade.
-        risk_dollars = self.account_equity * self.risk_per_trade * risk_scale
+        # Position sizing: risk a fixed fraction of equity per trade,
+        # multiplied by the caller-supplied confidence/drawdown factor.
+        risk_dollars = (
+            self.account_equity * self.risk_per_trade * risk_scale * size_multiplier
+        )
         size = risk_dollars / max(sl_distance, 1e-9)
 
         return Trade(
