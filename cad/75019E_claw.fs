@@ -83,7 +83,7 @@ function keep(context is Context, st is box, bodyId is Id, rgb is array, name is
     return q;
 }
 
-function cube(context is Context, id is Id, st is box, a is array, b is array, rgb is array, name is string) returns Query
+function block(context is Context, id is Id, st is box, a is array, b is array, rgb is array, name is string) returns Query
 {
     const pid = nextId(id, st);
     fCuboid(context, pid, { "corner1" : pt(a[0], a[1], a[2]), "corner2" : pt(b[0], b[1], b[2]) });
@@ -156,13 +156,13 @@ function ngon(cu, cv, r, n is number, phase) returns array
 // Square shaft, 1/8 in, along Y
 function shaft(context is Context, id is Id, st is box, x, z, y0, y1)
 {
-    cube(context, id, st, [x - 0.0625, y0, z - 0.0625], [x + 0.0625, y1, z + 0.0625], STEEL, "Shaft");
+    block(context, id, st, [x - 0.0625, y0, z - 0.0625], [x + 0.0625, y1, z + 0.0625], STEEL, "Shaft");
 }
 
 function collar(context is Context, id is Id, st is box, x, z, y0)
 {
     const c = cyl(context, id, st, [x, y0, z], [x, y0 + 0.25, z], 0.22, STEEL, "Shaft collar");
-    const bore = cube(context, id, st, [x - 0.064, y0 - 0.05, z - 0.064], [x + 0.064, y0 + 0.3, z + 0.064], STEEL, "tool");
+    const bore = block(context, id, st, [x - 0.064, y0 - 0.05, z - 0.064], [x + 0.064, y0 + 0.3, z + 0.064], STEEL, "tool");
     const setScrew = cyl(context, id, st, [x, y0 + 0.125, z + 0.1], [x, y0 + 0.125, z + 0.3], 0.07, STEEL, "tool");
     cut(context, id, st, c, [bore, setScrew]);
 }
@@ -170,7 +170,7 @@ function collar(context is Context, id is Id, st is box, x, z, y0)
 function spacer(context is Context, id is Id, st is box, x, z, y0, y1)
 {
     const c = cyl(context, id, st, [x, y0, z], [x, y1, z], 0.15, BLACK, "Spacer");
-    const bore = cube(context, id, st, [x - 0.064, y0 - 0.05, z - 0.064], [x + 0.064, y1 + 0.05, z + 0.064], BLACK, "tool");
+    const bore = block(context, id, st, [x - 0.064, y0 - 0.05, z - 0.064], [x + 0.064, y1 + 0.05, z + 0.064], BLACK, "tool");
     cut(context, id, st, c, [bore]);
 }
 
@@ -201,7 +201,7 @@ function torx(context is Context, id is Id, st is box, x, y, z, dir)
 // Black VEX bearing flat lying in the X-Z plane, long side along X
 function bearingFlat(context is Context, id is Id, st is box, x, y0, y1, z)
 {
-    const body = cube(context, id, st, [x - 0.68, y0, z - 0.19], [x + 0.68, y1, z + 0.19], BLACK, "Bearing flat");
+    const body = block(context, id, st, [x - 0.68, y0, z - 0.19], [x + 0.68, y1, z + 0.19], BLACK, "Bearing flat");
     var tools = [];
     for (var dx in [-0.5, 0, 0.5])
     {
@@ -209,7 +209,7 @@ function bearingFlat(context is Context, id is Id, st is box, x, y0, y1, z)
     }
     for (var dx in [-0.25, 0.25])
     {
-        tools = append(tools, cube(context, id, st, [x + dx - 0.07, y0 - 0.05, z + 0.08], [x + dx + 0.07, y1 + 0.05, z + 0.25], BLACK, "tool"));
+        tools = append(tools, block(context, id, st, [x + dx - 0.07, y0 - 0.05, z + 0.08], [x + dx + 0.07, y1 + 0.05, z + 0.25], BLACK, "tool"));
     }
     cut(context, id, st, body, tools);
 }
@@ -223,26 +223,26 @@ function buildFrame(context is Context, id is Id, st is box)
     {
         const yw = rail[0];
         const d = rail[1];
-        const web = cube(context, id, st, [-2.55, yw, -0.79], [2.55, yw + d * 0.046, 0.55], ALU, rail[2]);
+        const web = block(context, id, st, [-2.55, yw, -0.79], [2.55, yw + d * 0.046, 0.55], ALU, rail[2]);
         var webHoles = [];
         for (var i = -4; i <= 4; i += 1)
         {
             for (var z in [-0.45, 0, 0.3])
             {
                 const x = i * 0.5;
-                webHoles = append(webHoles, cube(context, id, st, [x - 0.09, yw - 0.1, z - 0.09], [x + 0.09, yw + 0.1, z + 0.09], ALU, "tool"));
+                webHoles = append(webHoles, block(context, id, st, [x - 0.09, yw - 0.1, z - 0.09], [x + 0.09, yw + 0.1, z + 0.09], ALU, "tool"));
             }
         }
         cut(context, id, st, web, webHoles);
         for (var z in [-0.79, 0.504])
         {
-            const fl = cube(context, id, st, [-2.55, yw, z], [2.55, yw + d * 0.5, z + 0.046], ALU, rail[2]);
+            const fl = block(context, id, st, [-2.55, yw, z], [2.55, yw + d * 0.5, z + 0.046], ALU, rail[2]);
             var holes = [];
             for (var i = -4; i <= 4; i += 1)
             {
                 const x = i * 0.5;
                 const yc = yw + d * 0.25;
-                holes = append(holes, cube(context, id, st, [x - 0.09, yc - 0.09, z - 0.05], [x + 0.09, yc + 0.09, z + 0.1], ALU, "tool"));
+                holes = append(holes, block(context, id, st, [x - 0.09, yc - 0.09, z - 0.05], [x + 0.09, yc + 0.09, z + 0.1], ALU, "tool"));
             }
             const notch = prism(context, id, st, "z", z - 0.05,
                 [[-0.1, yw + d * 0.55], [0.1, yw + d * 0.55], [0, yw + d * 0.4]], 0.15, ALU, "tool");
@@ -250,11 +250,11 @@ function buildFrame(context is Context, id is Id, st is box)
         }
     }
     // Lower cross bar held by two nylocks at the ends
-    const bar = cube(context, id, st, [-2.95, -2.2, 0.55], [2.95, -1.55, 0.61], ALU, "Rear cross bar");
+    const bar = block(context, id, st, [-2.95, -2.2, 0.55], [2.95, -1.55, 0.61], ALU, "Rear cross bar");
     var barHoles = [];
     for (var x in [-2.25, -1.75, -1.25, -0.75, 0.75, 1.25, 1.75, 2.25])
     {
-        barHoles = append(barHoles, cube(context, id, st, [x - 0.09, -1.97, 0.5], [x + 0.09, -1.79, 0.7], ALU, "tool"));
+        barHoles = append(barHoles, block(context, id, st, [x - 0.09, -1.97, 0.5], [x + 0.09, -1.79, 0.7], ALU, "tool"));
     }
     cut(context, id, st, bar, barHoles);
     for (var x in [-2.72, 2.72])
@@ -272,7 +272,7 @@ function buildFrame(context is Context, id is Id, st is box)
     {
         for (var x in [-0.25, 0.25])
         {
-            tabHoles = append(tabHoles, cube(context, id, st, [x - 0.09, y - 0.09, 0.55], [x + 0.09, y + 0.09, 0.75], ALU, "tool"));
+            tabHoles = append(tabHoles, block(context, id, st, [x - 0.09, y - 0.09, 0.55], [x + 0.09, y + 0.09, 0.75], ALU, "tool"));
         }
         tabHoles = append(tabHoles, cyl(context, id, st, [0, y + 0.25, 0.55], [0, y + 0.25, 0.75], 0.09, ALU, "tool"));
     }
@@ -284,7 +284,7 @@ function buildFrame(context is Context, id is Id, st is box)
     for (var s in [-1, 1])
     {
         const x = s * POST_X;
-        cube(context, id, st, [x - 0.125, -1.204, -0.87], [x + 0.125, 1.95, -0.62], ALU, "Frame standoff");
+        block(context, id, st, [x - 0.125, -1.204, -0.87], [x + 0.125, 1.95, -0.62], ALU, "Frame standoff");
         torx(context, id, st, x, 2.2, -0.79, -1);
         torx(context, id, st, x, -1.5, -0.79, -1);
         shaft(context, id, st, x, 0.45, -1.6, 2.25);
@@ -338,12 +338,12 @@ function buildCenterDrive(context is Context, id is Id, st is box)
 
         const thick = spurGear(context, id, st, x, 0.55, 0.5, 36, phase, "36T high strength gear");
         faceRecess(context, id, st, thick, x, 1.05, 0.15);
-        const b1 = cube(context, id, st, [x - 0.064, 0.4, -0.064], [x + 0.064, 1.2, 0.064], RED, "tool");
+        const b1 = block(context, id, st, [x - 0.064, 0.4, -0.064], [x + 0.064, 1.2, 0.064], RED, "tool");
         cut(context, id, st, thick, [b1]);
 
         const thin = spurGear(context, id, st, x, -0.92, 0.25, 36, phase, "36T gear");
         faceRecess(context, id, st, thin, x, -0.92, 0.07);
-        const b2 = cube(context, id, st, [x - 0.064, -1.0, -0.064], [x + 0.064, -0.6, 0.064], RED, "tool");
+        const b2 = block(context, id, st, [x - 0.064, -1.0, -0.064], [x + 0.064, -0.6, 0.064], RED, "tool");
         cut(context, id, st, thin, [b2]);
         cyl(context, id, st, [x, -0.67, 0], [x, -0.55, 0], 0.17, RED, "Gear boss");
 
@@ -361,17 +361,17 @@ function buildCenterDrive(context is Context, id is Id, st is box)
 
 function buildMotor(context is Context, id is Id, st is box)
 {
-    const body = cube(context, id, st, [-0.6, 2.75, -0.75], [1.5, 4.6, 0.65], BLACK, "V5 Smart Motor");
+    const body = block(context, id, st, [-0.6, 2.75, -0.75], [1.5, 4.6, 0.65], BLACK, "V5 Smart Motor");
     var slots = [];
     for (var i = 0; i < 9; i += 1)
     {
         const x = -0.45 + i * 0.12;
-        slots = append(slots, cube(context, id, st, [x, 3.3, 0.55], [x + 0.055, 4.15, 0.75], BLACK, "tool"));
+        slots = append(slots, block(context, id, st, [x, 3.3, 0.55], [x + 0.055, 4.15, 0.75], BLACK, "tool"));
     }
-    slots = append(slots, cube(context, id, st, [-0.7, 3.0, 0.6], [1.6, 3.04, 0.75], BLACK, "tool"));
+    slots = append(slots, block(context, id, st, [-0.7, 3.0, 0.6], [1.6, 3.04, 0.75], BLACK, "tool"));
     cut(context, id, st, body, slots);
-    cube(context, id, st, [0.05, 2.45, -0.3], [0.42, 2.75, 0.3], BLACK, "Motor mount neck");
-    cube(context, id, st, [0.55, 2.45, -0.3], [0.95, 2.75, 0.3], BLACK, "Motor mount neck");
+    block(context, id, st, [0.05, 2.45, -0.3], [0.42, 2.75, 0.3], BLACK, "Motor mount neck");
+    block(context, id, st, [0.55, 2.45, -0.3], [0.95, 2.75, 0.3], BLACK, "Motor mount neck");
 }
 
 // ---------- arms, wheels, chain ----------
@@ -384,14 +384,14 @@ function buildArm(context is Context, id is Id, st is box, s)
     const hi = max(inner, outer);
     const name = s < 0 ? "Left arm channel" : "Right arm channel";
 
-    const web = cube(context, id, st, [lo, -0.5, -0.3], [hi, 0.5, -0.254], ALU, name);
+    const web = block(context, id, st, [lo, -0.5, -0.3], [hi, 0.5, -0.254], ALU, name);
     var holes = [];
     for (var i = 0; i < 18; i += 1)
     {
         const x = s * (0.55 + i * 0.25);
         for (var y in (i % 2 == 0 ? [-0.25, 0.25] : [0]))
         {
-            holes = append(holes, cube(context, id, st, [x - 0.085, y - 0.085, -0.4], [x + 0.085, y + 0.085, -0.2], ALU, "tool"));
+            holes = append(holes, block(context, id, st, [x - 0.085, y - 0.085, -0.4], [x + 0.085, y + 0.085, -0.2], ALU, "tool"));
         }
     }
     for (var side in [-1, 1])
@@ -403,14 +403,14 @@ function buildArm(context is Context, id is Id, st is box, s)
 
     for (var y0 in [-0.5, 0.454])
     {
-        const fl = cube(context, id, st, [lo, y0, -0.254], [hi, y0 + 0.046, 0.25], ALU, name);
+        const fl = block(context, id, st, [lo, y0, -0.254], [hi, y0 + 0.046, 0.25], ALU, name);
         var fh = [];
-        for (var k = 0; k <= 9; k += 1)
+        for (var k = 0; k <= 8; k += 1)
         {
             const x = s * (CENTER_X + k * 0.5);
             fh = append(fh, cyl(context, id, st, [x, y0 - 0.05, 0], [x, y0 + 0.1, 0], 0.1, ALU, "tool"));
         }
-        fh = append(fh, cyl(context, id, st, [s * POST_X, y0 - 0.05, 0.45], [s * POST_X, y0 + 0.1, 0.45], 0.1, ALU, "tool"));
+        fh = append(fh, cyl(context, id, st, [s * POST_X, y0 - 0.05, 0.2], [s * POST_X, y0 + 0.1, 0.2], 0.06, ALU, "tool"));
         cut(context, id, st, fl, fh);
     }
     // bearing flats inside both ends of the channel, with their nuts
@@ -440,7 +440,7 @@ function flexWheel(context is Context, id is Id, st is box, x, y)
     windows = append(windows, cyl(context, id, st, [x, y - 0.3, 0], [x, y + 0.3, 0], 0.26, GREY, "tool"));
     cut(context, id, st, tyre, windows);
     const hub = cyl(context, id, st, [x, y - 0.29, 0], [x, y + 0.29, 0], 0.26, BLACK, "Wheel insert");
-    const bore = cube(context, id, st, [x - 0.064, y - 0.35, -0.064], [x + 0.064, y + 0.35, 0.064], BLACK, "tool");
+    const bore = block(context, id, st, [x - 0.064, y - 0.35, -0.064], [x + 0.064, y + 0.35, 0.064], BLACK, "tool");
     cut(context, id, st, hub, [bore]);
 }
 
@@ -455,7 +455,7 @@ function buildWheelShaft(context is Context, id is Id, st is box, s)
     }
     const g = spurGear(context, id, st, x, 2.7, 0.25, 36, 0 * degree, "36T gear on wheel shaft");
     faceRecess(context, id, st, g, x, 2.95, 0.07);
-    const gb = cube(context, id, st, [x - 0.064, 2.6, -0.064], [x + 0.064, 3.05, 0.064], RED, "tool");
+    const gb = block(context, id, st, [x - 0.064, 2.6, -0.064], [x + 0.064, 3.05, 0.064], RED, "tool");
     cut(context, id, st, g, [gb]);
     collar(context, id, st, x, 0, 2.95);
     collar(context, id, st, x, 0, -3.0);
@@ -479,7 +479,7 @@ function sprocket(context is Context, id is Id, st is box, cx, rgb is array, nam
         }
     }
     const sp = prism(context, id, st, "y", CHAIN_Y - 0.1, pts, 0.2, rgb, name);
-    const bore = cube(context, id, st, [cx - 0.064, CHAIN_Y - 0.2, -0.064], [cx + 0.064, CHAIN_Y + 0.2, 0.064], rgb, "tool");
+    const bore = block(context, id, st, [cx - 0.064, CHAIN_Y - 0.2, -0.064], [cx + 0.064, CHAIN_Y + 0.2, 0.064], rgb, "tool");
     cut(context, id, st, sp, [bore]);
 }
 
@@ -545,7 +545,7 @@ function band(context is Context, id is Id, st is box, pts is array, r, rgb is a
 }
 
 // Closed band lying around an axis-aligned rectangle in the Y-Z plane, sheared in X
-function wrap(context is Context, id is Id, st is box, x, shear, name is string)
+function wrapBand(context is Context, id is Id, st is box, x, shear, name is string)
 {
     band(context, id, st, [[x - shear, -0.56, -0.34], [x + shear, 0.56, -0.34], [x + shear, 0.56, 0.62],
                 [x - shear, -0.56, 0.62], [x - shear, -0.56, -0.34]], 0.045, TAN, name);
@@ -569,8 +569,8 @@ function buildBandsAndTies(context is Context, id is Id, st is box)
     for (var s in [-1, 1])
     {
         cyl(context, id, st, [s * 1.75, -0.27, 0.34], [s * 1.75, 0.27, 0.34], 0.06, STEEL, "Band anchor screw");
-        wrap(context, id, st, s * POST_X, 0.14, "Post rubber band");
-        wrap(context, id, st, s * (POST_X + 0.06), 0.1, "Post rubber band");
+        wrapBand(context, id, st, s * POST_X, 0.14, "Post rubber band");
+        wrapBand(context, id, st, s * (POST_X + 0.06), 0.1, "Post rubber band");
         const loop = cyl(context, id, st, [s * 2.0, -0.8, 0.45], [s * 2.2, -0.8, 0.45], 0.21, TAN, "Stop rubber band");
         const hole = cyl(context, id, st, [s * 1.95, -0.8, 0.45], [s * 2.25, -0.8, 0.45], 0.175, TAN, "tool");
         cut(context, id, st, loop, [hole]);
@@ -582,12 +582,12 @@ function buildBandsAndTies(context is Context, id is Id, st is box)
     // orange zip tie on the left arm's motor-side flange
     band(context, id, st, [[-2.55, 0.43, 0.2], [-2.55, 0.62, 0.2], [-2.55, 0.62, 0.36], [-2.55, 0.43, 0.36],
                 [-2.55, 0.43, 0.2]], 0.055, ORANGE, "Orange zip tie");
-    cube(context, id, st, [-2.63, 0.58, 0.22], [-2.47, 0.75, 0.36], ORANGE, "Orange zip tie head");
+    block(context, id, st, [-2.63, 0.58, 0.22], [-2.47, 0.75, 0.36], ORANGE, "Orange zip tie head");
     band(context, id, st, [[-2.55, 0.72, 0.29], [-2.55, 1.02, 0.34]], 0.05, ORANGE, "Orange zip tie tail");
 
     // black zip tie through the left arm web, and the loop round the left post
-    cube(context, id, st, [-3.02, -0.14, -0.254], [-2.72, 0.14, 0.0], BLACK, "Black zip tie head");
-    cube(context, id, st, [-3.3, -0.06, -0.254], [-3.02, 0.06, -0.2], BLACK, "Black zip tie tail");
+    block(context, id, st, [-3.02, -0.14, -0.254], [-2.72, 0.14, 0.0], BLACK, "Black zip tie head");
+    block(context, id, st, [-3.3, -0.06, -0.254], [-3.02, 0.06, -0.2], BLACK, "Black zip tie tail");
     band(context, id, st, [[-2.42, -0.14, -0.9], [-1.95, -0.14, -0.9], [-1.95, -0.14, -0.34], [-2.42, -0.14, -0.34],
                 [-2.42, -0.14, -0.9]], 0.045, BLACK, "Black zip tie loop");
 }
